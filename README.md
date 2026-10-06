@@ -2,7 +2,6 @@
 
 An AI-powered recruitment intelligence platform that matches candidate resumes to job descriptions using semantic embeddings, PostgreSQL + pgvector, and an optional LLM explanation layer.
 
-> **Important:** This is a portfolio project. The matching score is a technical similarity score, not a hiring recommendation or an objective measure of candidate quality.
 
 ## Features
 
@@ -115,7 +114,7 @@ cd ai-job-matcher
 
 ## 2. Configure environment variables
 
-Create `.env` in the project root:
+Create `.env` in the root:
 
 ```env
 OPENAI_API_KEY=your_api_key_here
@@ -166,7 +165,6 @@ http://localhost:5000/api/health
 
 ## 5. Start the frontend
 
-Open a second terminal:
 
 ```bash
 cd frontend
@@ -206,8 +204,6 @@ Example:
   "preferredSkills": ["Next.js", "Express.js", "PostgreSQL"]
 }
 ```
-
-### Candidates
 
 ```http
 POST /api/candidates
@@ -263,23 +259,6 @@ similarity = 1 - cosine_distance
 
 The UI expresses this as a percentage-like technical match score. It should not be interpreted as a probability of hiring.
 
-## Example interview explanation
-
-> "I built a full-stack AI recruitment prototype using Next.js and TypeScript on the frontend and Node.js/Express on the backend. Resumes are parsed from PDFs, converted into embeddings, and stored in PostgreSQL using pgvector. When a recruiter opens a job, the system performs vector similarity search to retrieve relevant candidates. I also added an LLM layer to explain which skills match and which requirements are missing."
-
-## Engineering decisions
-
-### Why PostgreSQL + pgvector?
-
-It lets the application keep normal relational data and vector embeddings in one database. This simplifies the architecture for a portfolio-scale application.
-
-### Why semantic matching?
-
-Keyword matching can miss related wording. Embeddings allow the system to compare the meaning of job and resume text.
-
-### Why keep a fallback?
-
-The application remains demonstrable without an API key. This also makes local development cheaper and easier.
 
 ## Future Improvements
 
@@ -296,18 +275,11 @@ The application remains demonstrable without an API key. This also makes local d
 - CI/CD with GitHub Actions
 - Production deployment
 
-## Resume Project Description
 
-Only claim the AI/vector functionality after you have actually configured and tested it.
-
-**AI Job Matcher — Resume & Job Description Matching Platform**  
-`Next.js, TypeScript, Node.js, Express.js, PostgreSQL, REST APIs, LLMs, Embeddings, pgvector`
 
 - Built a full-stack recruitment platform that matches resumes with job descriptions using semantic similarity and structured candidate information.
 - Developed REST APIs with Node.js and Express.js for job creation, candidate management, resume processing and matching workflows.
 - Implemented PDF resume extraction and an AI pipeline using text embeddings with PostgreSQL/pgvector for semantic candidate retrieval.
 - Built a Next.js dashboard to display candidate match scores, matched skills, missing requirements and AI-generated explanations.
 
-## License
 
-MIT
