@@ -1,123 +1,73 @@
 # AI Job Matcher
 
-An AI-powered recruitment intelligence platform that matches candidate resumes to job descriptions using semantic embeddings, PostgreSQL + pgvector, and an optional LLM explanation layer.
+A small full-stack project I built to match resumes against job descriptions. You add a job, upload some PDF resumes, and it ranks the candidates by how close their resume is to the job text. It uses embeddings stored in Postgres (pgvector) for the ranking, and if you give it an OpenAI key it will also write a short explanation of why someone matched.
 
+No API key? It still works, it just falls back to basic keyword matching, which is a lot dumber but fine for trying things out.
 
-## Features
+## What it does
 
-- Create and manage job descriptions
-- Upload candidate resumes as PDF
-- Extract resume text automatically
-- Extract structured candidate information with an LLM when configured
-- Generate text embeddings for jobs and resumes
-- Store embeddings in PostgreSQL using `pgvector`
-- Rank candidates using cosine similarity
-- Fall back to keyword matching when an AI API key is not configured
-- Generate a concise match explanation with an LLM
-- Next.js + TypeScript dashboard
-- Node.js + Express REST API
-- Docker Compose setup for PostgreSQL + pgvector
+- create and list jobs
+- upload resumes as PDFs and pull the text out
+- (with a key) extract structured info from the resume using an LLM
+- generate embeddings for jobs and resumes and store them with pgvector
+- rank candidates for a job by cosine similarity
+- show matched / missing skills and a short explanation
+- Next.js dashboard on top of an Express API
 
-## Architecture
+## How it fits together
 
-```text
-                         Next.js + TypeScript
-                                |
-                                | REST / JSON
-                                v
-                         Express.js API
-                                |
-              +-----------------+------------------+
-              |                 |                  |
-              v                 v                  v
-          PostgreSQL       OpenAI API         PDF Parser
-          + pgvector       embeddings/LLM
-              |
-              v
-      Jobs / Candidates / Matches
+```
+Next.js (frontend)  -->  Express API  -->  PostgreSQL + pgvector
+                              |
+                              +--> OpenAI (embeddings + explanations)
+                              +--> pdf-parse (resume text)
 ```
 
-## Tech Stack
+## Stack
 
-### Frontend
-- Next.js
-- React
-- TypeScript
-- Plain CSS
+- Frontend: Next.js, React, TypeScript, plain CSS
+- Backend: Node, Express, TypeScript, Multer, pdf-parse
+- Data/AI: Postgres with pgvector, OpenAI embeddings and chat API
 
-### Backend
-- Node.js
-- Express.js
-- TypeScript
-- Multer
-- pdf-parse
+## Folder layout
 
-### Data / AI
-- PostgreSQL
-- pgvector
-- OpenAI-compatible embeddings API
-- OpenAI-compatible chat completion API
-
-## Project Structure
-
-```text
+```
 ai-job-matcher/
 ├── frontend/
-│   ├── app/
-│   │   ├── candidates/
-│   │   ├── jobs/
-│   │   ├── globals.css
-│   │   ├── layout.tsx
-│   │   └── page.tsx
-│   ├── lib/api.ts
-│   ├── package.json
-│   ├── tsconfig.json
-│   └── next.config.ts
+│   ├── app/            # pages: candidates, jobs, home
+│   ├── lib/api.ts      # fetch helpers
+│   └── ...
 ├── backend/
 │   ├── src/
-│   │   ├── routes/
-│   │   │   ├── candidates.ts
-│   │   │   ├── jobs.ts
-│   │   │   └── matches.ts
-│   │   ├── services/
-│   │   │   ├── ai.ts
-│   │   │   ├── matching.ts
-│   │   │   └── pdf.ts
+│   │   ├── routes/     # candidates.ts, jobs.ts, matches.ts
+│   │   ├── services/   # ai.ts, matching.ts, pdf.ts
 │   │   ├── db.ts
 │   │   ├── server.ts
 │   │   └── types.ts
 │   ├── sql/schema.sql
-│   ├── uploads/.gitkeep
-│   ├── package.json
-│   └── tsconfig.json
+│   └── uploads/
 ├── docker-compose.yml
 ├── .env.example
-├── .gitignore
 └── README.md
 ```
 
-## Requirements
+## Before you start
 
-- Node.js 20+
-- npm
-- Docker Desktop
-- An OpenAI API key for semantic embeddings and LLM explanations
+You'll need Node 20+, npm and Docker Desktop. An OpenAI key is optional but recommended, otherwise you only get keyword matching.
 
-The application can still run without an API key, but it will use a simple keyword-based fallback instead of semantic embeddings/LLM explanations.
+## Running it locally
 
-## 1. Clone / create the repository
+**1. Clone**
 
 ```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
+git clone https://github.com/muskan/ai-job-matcher.git
 cd ai-job-matcher
 ```
 
-## 2. Configure environment variables
-
-Create `.env` in the root:
+**2. Make a `.env` file in the root**
 
 ```env
-OPENAI_API_KEY=your_api_key_here
+OPENAI_API_KEY=api_key_here
 OPENAI_MODEL=gpt-4o-mini
 OPENAI_EMBEDDING_MODEL=text-embedding-3-small
 
@@ -127,23 +77,18 @@ BACKEND_PORT=5000
 NEXT_PUBLIC_API_URL=http://localhost:5000/api
 ```
 
-If you do not want to use an AI API immediately, leave `OPENAI_API_KEY` empty. Keyword matching will still work.
+Leave `OPENAI_API_KEY` blank if you just want to try the keyword fallback.
 
-## 3. Start PostgreSQL + pgvector
+**3. Start the database**
 
 ```bash
 docker compose up -d
+docker compose ps   # to check it's running
 ```
 
-Check:
+`backend/sql/schema.sql` runs automatically the first time the volume is created. If you ever change the schema, you'll need to remove the volume and start again.
 
-```bash
-docker compose ps
-```
-
-The database automatically runs `backend/sql/schema.sql` the first time the database volume is created.
-
-## 4. Start the backend
+**4. Backend**
 
 ```bash
 cd backend
@@ -151,20 +96,9 @@ npm install
 npm run dev
 ```
 
-Backend:
+Runs on http://localhost:5000. Quick check: http://localhost:5000/api/health
 
-```text
-http://localhost:5000
-```
-
-Health check:
-
-```text
-http://localhost:5000/api/health
-```
-
-## 5. Start the frontend
-
+**5. Frontend** (in a new terminal)
 
 ```bash
 cd frontend
@@ -172,29 +106,25 @@ npm install
 npm run dev
 ```
 
-Frontend:
-
-```text
-http://localhost:3000
-```
+Open http://localhost:3000.
 
 ## API
 
-### Health
+Health:
 
-```http
+```
 GET /api/health
 ```
 
-### Jobs
+Jobs:
 
-```http
+```
 POST /api/jobs
-GET /api/jobs
-GET /api/jobs/:id
+GET  /api/jobs
+GET  /api/jobs/:id
 ```
 
-Example:
+Example body for creating a job:
 
 ```json
 {
@@ -205,81 +135,44 @@ Example:
 }
 ```
 
-```http
+Candidates:
+
+```
 POST /api/candidates
-GET /api/candidates
-GET /api/candidates/:id
+GET  /api/candidates
+GET  /api/candidates/:id
+POST /api/candidates/upload     (multipart/form-data)
 ```
 
-Resume upload:
+For the upload, send the PDF in a field called `resume`. You can also pass an optional `name` field.
 
-```http
-POST /api/candidates/upload
-Content-Type: multipart/form-data
+Matches:
+
 ```
-
-Field name:
-
-```text
-resume
-```
-
-Optional form field:
-
-```text
-name
-```
-
-### Matching
-
-```http
 GET /api/matches/job/:jobId
 GET /api/matches/job/:jobId/candidate/:candidateId
 ```
 
-## How matching works
+## How the matching works
 
-1. A recruiter creates a job.
-2. The backend combines the job title, description, required skills and preferred skills.
-3. The text is converted into an embedding.
-4. A candidate uploads a PDF resume.
-5. Resume text is extracted.
-6. The resume is converted into an embedding.
-7. PostgreSQL + pgvector calculates cosine distance.
-8. Candidates are returned in descending similarity order.
-9. The LLM can generate an explanation of matched and missing skills.
+1. You create a job. The backend joins the title, description, required skills and preferred skills into one block of text.
+2. That text gets turned into an embedding.
+3. When a resume is uploaded, the text is pulled out of the PDF and embedded the same way.
+4. pgvector computes the cosine distance between the job and each resume.
+5. Candidates are sorted by similarity, highest first.
+6. If an LLM is configured, it writes a short note on which skills matched and which are missing.
 
-### Similarity
+The score is just `1 - cosine_distance`, shown as a percentage in the UI. Keep in mind it's a rough similarity number, not a prediction of whether someone should get hired.
 
-The project uses cosine similarity conceptually:
+## Things I want to add
 
-```text
-similarity = 1 - cosine_distance
-```
-
-The UI expresses this as a percentage-like technical match score. It should not be interpreted as a probability of hiring.
-
-
-## Future Improvements
-
-- Authentication and role-based access
-- Candidate status workflow
+- auth and roles
+- candidate status tracking (applied, shortlisted, etc.)
 - Redis caching
-- Background job queue for resume processing
-- Better chunk-level resume embeddings
-- Evaluation dataset and precision@K / recall@K metrics
-- Admin analytics
-- Candidate/job filters
+- a job queue so resume processing doesn't block the request
+- chunk-level resume embeddings instead of one embedding per resume
+- an eval set to measure precision@K / recall@K
+- filters for candidates and jobs
 - GitHub profile enrichment
-- Automated tests
-- CI/CD with GitHub Actions
-- Production deployment
-
-
-
-- Built a full-stack recruitment platform that matches resumes with job descriptions using semantic similarity and structured candidate information.
-- Developed REST APIs with Node.js and Express.js for job creation, candidate management, resume processing and matching workflows.
-- Implemented PDF resume extraction and an AI pipeline using text embeddings with PostgreSQL/pgvector for semantic candidate retrieval.
-- Built a Next.js dashboard to display candidate match scores, matched skills, missing requirements and AI-generated explanations.
-
-
+- tests and CI with GitHub Actions
+- proper deployment
