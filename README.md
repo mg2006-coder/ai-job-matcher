@@ -2,7 +2,7 @@
 
 A small full-stack project I built to match resumes against job descriptions. You add a job, upload some PDF resumes, and it ranks the candidates by how close their resume is to the job text. It uses embeddings stored in Postgres (pgvector) for the ranking, and if you give it an OpenAI key it will also write a short explanation of why someone matched.
 
-No API key? It still works, it just falls back to basic keyword matching, which is a lot dumber but fine for trying things out.
+
 
 ## What it does
 
